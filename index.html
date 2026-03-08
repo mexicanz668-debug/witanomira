@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WITANO VOID-X | EXTREME</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --blue: #0011ff; --purple: #6a00ff; --neon: #00f2ff; --void: #020205; }
+        * { box-sizing: border-box; margin: 0; padding: 0; cursor: crosshair; }
+        body, html { width: 100%; height: 100%; background: var(--void); color: white; font-family: 'Orbitron', sans-serif; overflow: hidden; }
+
+        /* خلفية الفراغ العميق (Deep Void) */
+        #canvas { position: fixed; top: 0; left: 0; z-index: 1; filter: contrast(180%) brightness(150%); }
+
+        /* تأثير التشويش الرقمي للموقع كاملا */
+        .scanline { width: 100%; height: 100px; background: linear-gradient(0deg, transparent, rgba(0, 242, 255, 0.05), transparent); position: fixed; z-index: 100; animation: scan 4s linear infinite; pointer-events: none; }
+        @keyframes scan { 0% { top: -100px; } 100% { top: 100%; } }
+
+        .ui-wrapper { position: relative; z-index: 10; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+
+        /* البانل المدرع */
+        .armored-panel { 
+            width: 90%; max-width: 450px; background: rgba(0, 2, 15, 0.95); 
+            border: 4px double var(--blue); border-radius: 20px; padding: 50px 30px;
+            box-shadow: 0 0 100px rgba(106, 0, 255, 0.4), inset 0 0 50px rgba(0, 17, 255, 0.2);
+            text-align: center; display: none; transform-style: preserve-3d; border-right: 8px solid var(--purple);
+        }
+        .active { display: block; animation: boot 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
+        @keyframes boot { 0% { opacity:0; transform: scale(1.2) translateY(50px); filter: blur(20px); } 100% { opacity:1; transform: scale(1) translateY(0); filter: blur(0); } }
+
+        .glitch-title { font-size: 35px; font-weight: 900; color: #fff; text-shadow: 3px 0 var(--purple), -3px 0 var(--blue); animation: glitch 1s infinite alternate; }
+        @keyframes glitch { 0% { text-shadow: 3px 0 var(--purple); } 100% { text-shadow: -3px 0 var(--blue); } }
+
+        /* الباسورد اللي طلبتيه */
+        .pass-hint { font-family: 'Share Tech Mono'; color: var(--neon); font-size: 14px; margin-top: 10px; letter-spacing: 5px; text-shadow: 0 0 10px var(--neon); }
+
+        .input-area { margin: 30px 0; }
+        .input-area input { 
+            width: 100%; padding: 20px; background: black; border: 1px solid var(--blue); 
+            color: var(--neon); font-family: 'Share Tech Mono'; font-size: 20px; text-align: center; border-radius: 5px;
+        }
+
+        .exec-btn { 
+            width: 100%; padding: 22px; background: transparent; border: 2px solid var(--neon);
+            color: var(--neon); font-weight: 900; font-size: 18px; position: relative; overflow: hidden; transition: 0.3s;
+        }
+        .exec-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--neon); transition: 0.5s; z-index: -1; }
+        .exec-btn:hover { color: #000; box-shadow: 0 0 50px var(--neon); }
+        .exec-btn:hover::before { left: 0; }
+
+        /* البانل الداخلي */
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .stat-card { background: rgba(255,255,255,0.02); padding: 15px; border: 1px solid rgba(0,242,255,0.2); border-radius: 10px; }
+        .stat-card h4 { font-size: 9px; color: var(--purple); margin-bottom: 5px; }
+        .stat-card p { font-size: 14px; font-weight: 900; color: #fff; }
+
+        /* شاشة الرادار FPS */
+        .radar { width: 100px; height: 100px; border: 2px solid var(--neon); border-radius: 50%; margin: 20px auto; position: relative; overflow: hidden; }
+        .radar::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: conic-gradient(from 0deg, var(--neon), transparent); animation: rotate 2s linear infinite; opacity: 0.3; }
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="scanline"></div>
+<canvas id="canvas"></canvas>
+
+<div class="ui-wrapper">
+    <div class="armored-panel active" id="ui-1">
+        <h1 class="glitch-title">WITANO VOID</h1>
+        <div class="pass-hint">WITANO PASS: 777</div>
+        <div class="input-area">
+            <input type="password" id="p" placeholder="ENTER ACCESS KEY">
+        </div>
+        <button class="exec-btn" onclick="startLoading()">INITIALIZE VOID</button>
+    </div>
+
+    <div class="armored-panel" id="ui-2">
+        <h1 class="glitch-title" style="font-size: 20px;">INJECTING KERNEL</h1>
+        <div style="margin: 40px 0;">
+            <div id="loading-txt" style="font-family: 'Share Tech Mono'; font-size: 12px; color: var(--neon);">OVERCLOCKING GPU...</div>
+            <div style="width: 100%; height: 4px; background: #111; margin-top: 10px;">
+                <div id="bar" style="width: 0%; height: 100%; background: var(--neon); box-shadow: 0 0 20px var(--neon);"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="armored-panel" id="ui-3">
+        <h1 class="glitch-title">AUXILO ACTIVE</h1>
+        <div class="radar"><div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 12px; font-weight: 900;">120 FPS</div></div>
+        
+        <div class="stat-grid">
+            <div class="stat-card"><h4>AIMBOT</h4><p>ULTIMATE 90%</p></div>
+            <div class="stat-card"><h4>RECOIL</h4><p>FIXED 0%</p></div>
+            <div class="stat-card"><h4>HZ FIX</h4><p>STABLE 144</p></div>
+            <div class="stat-card"><h4>DPI IOS</h4><p>OPTIMIZED</p></div>
+        </div>
+
+        <button class="exec-btn" style="border-color: var(--purple); color: var(--purple);" onclick="location.reload()">ABORT MISSION</button>
+    </div>
+</div>
+
+<audio id="sfx-1" src="https://www.soundjay.com/buttons/button-19.mp3"></audio>
+<audio id="sfx-2" src="https://www.soundjay.com/sci-fi/sci-fi-computer-voice-01.mp3"></audio>
+
+<script>
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    let particles = [];
+
+    function init() {
+        for(let i=0; i<150; i++) {
+            particles.push({
+                x: Math.random()*canvas.width, y: Math.random()*canvas.height,
+                v: Math.random()*2+1, c: Math.random() > 0.5 ? '#0011ff' : '#6a00ff'
+            });
+        }
+    }
+
+    function draw() {
+        ctx.fillStyle = 'rgba(2, 2, 5, 0.2)'; ctx.fillRect(0,0,canvas.width, canvas.height);
+        particles.forEach(p => {
+            p.y -= p.v; if(p.y < 0) p.y = canvas.height;
+            ctx.fillStyle = p.c; ctx.shadowBlur = 10; ctx.shadowColor = p.c;
+            ctx.fillRect(p.x, p.y, 2, 2);
+        });
+        requestAnimationFrame(draw);
+    }
+    init(); draw();
+
+    function startLoading() {
+        const pass = document.getElementById('p').value;
+        document.getElementById('sfx-1').play();
+        if(pass === "777") {
+            document.getElementById('ui-1').classList.remove('active');
+            document.getElementById('ui-2').classList.add('active');
+            
+            let w = 0;
+            const msgs = ["BYPASSING APPLE KERNEL...", "SYNCING DPI SETTINGS...", "STABILIZING 120 FPS...", "READY!"];
+            let itv = setInterval(() => {
+                w++; document.getElementById('bar').style.width = w + "%";
+                if(w%25 === 0) document.getElementById('loading-txt').innerText = msgs[w/25 - 1];
+                if(w >= 100) {
+                    clearInterval(itv);
+                    document.getElementById('ui-2').classList.remove('active');
+                    document.getElementById('ui-3').classList.add('active');
+                }
+            }, 40);
+        } else { alert("ACCESS DENIED: WRONG KEY"); }
+    }
+</script>
+</body>
+</html>
